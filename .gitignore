@@ -1,0 +1,20 @@
+# Python & Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# IDE & Editor
+.vs/
+
+# Compiled Binaries & Build Artifacts
+*.so
+*.o
+device/nvbitfi/test-apps/simple_add/simple_add
+
+# Datasets, Logs & Experiment Outputs
+**/data/
+**/logs/
+**/file_versions/
+**/notebooks/temp/
+**/notebooks/golden_runs/
+**/notebooks/injection_campaigns*
+*.txt
