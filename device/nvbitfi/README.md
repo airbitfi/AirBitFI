@@ -1,4 +1,7 @@
-# NVBitFI: An Architecture-level Fault Injection Tool for GPU Application Resilience Evaluations
+# Modified version of NVBitFI
+ The original version of NVBitFI is available [HERE](https://github.com/NVlabs/nvbitfi)
+
+ The following part of the readme is taken from the original NVBitFI repository and provides installation guidelines and description of the original framework.
 
 NVBitFI provides an automated framework to perform error injection campaigns for GPU application resilience evaluation.  NVBitFI builds on top of [**NV**IDIA **Bi**nary **I**nstrumentation **T**ool (NVBit)](https://github.com/NVlabs/NVbit), which is a research prototype of a dynamic binary instrumentation library for NVIDIA GPUs. NVBitFI offers functionality that is similar to a prior tool called [SASSIFI](https://github.com/NVlabs/sassifi).  
 
