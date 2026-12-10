@@ -18,3 +18,4 @@ device/nvbitfi/test-apps/simple_add/simple_add
 **/notebooks/golden_runs/
 **/notebooks/injection_campaigns*
 *.txt
+!requirements.txt
