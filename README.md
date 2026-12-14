@@ -133,7 +133,7 @@ Once the connection test in Step 3 succeeds, you can launch the fault-injection 
 3. `MyMetrics.ipynb` processes the recorded trajectories, episode outcomes, and target fault logs to extract the reliability metrics detailed in the section below.
 ## Reliability Metrics & Calculation Procedure
 
-Reliability evaluation is performed in **`host/map_tool_box/notebooks/MyMetrics.ipynb`**, which aligns the fault-free baseline telemetry log (`golden_*.xlsx` / `.csv` from `golden_runs/excel/`) with the fault-injected campaign log (`injected_*.xlsx` / `.csv` from `injection_campaigns/<CAMPAIGN_NAME>/`) across all common evaluated episodes $N = |\text{Path\_ID}_{\text{gold}} \cap \text{Path\_ID}_{\text{faulty}}|$.
+Reliability evaluation is performed in **`host/map_tool_box/notebooks/MyMetrics.ipynb`**, which aligns the fault-free baseline telemetry log (`golden_*.xlsx` / `.csv` from `golden_runs/excel/`) with the fault-injected campaign log (`injected_*.xlsx` / `.csv` from `injection_campaigns/<CAMPAIGN_NAME>/`) across all common evaluated episodes *N* = |`Path_ID`<sub>gold</sub> ∩ `Path_ID`<sub>faulty</sub>|.
 
 The script exports a multi-sheet Excel report (`fault_injection_metrics_evaluation_<timestamp>.xlsx`) containing per-episode details (**`Per_Path_Details`**) and campaign-wide aggregates (**`Campaign_Summary`**) across the following metrics:
 
@@ -142,43 +142,66 @@ The script exports a multi-sheet Excel report (`fault_injection_metrics_evaluati
 ### 1. Fault Outcome Classification (`Fault_Impact`)
 Each evaluated episode (`Path_ID`) is classified into one of three mutually exclusive outcome categories by inspecting step-level injection flags (`Is_Injected_Step`, `Injection_Status`), the episode terminator (`Path_Final_Terminator`), and the sequence of predicted control actions (`Predicted_Action`):
 
-* **Detected Unrecoverable Errors (`DUE`)**: Assigned if any injected step reports `Injection_Status` $\in \{\text{DUE}, \text{ERROR}\}$ **or** if the episode terminates with `Path_Final_Terminator` $\in \{\text{TIMEOUT}, \text{DUE}, \text{NORESPONSE}, \text{CONNECTION\_ERROR}\}$.
-* **Masked Faults (`Masked`)**: Not a DUE, and the entire sequence of `Predicted_Action` values matches the golden baseline step-for-step ($\mathbf{a}_{\text{faulty}} = \mathbf{a}_{\text{gold}}$).
-* **Silent Data Corruptions (`SDC`)**: Not a DUE, and at least one step's `Predicted_Action` diverges from the golden baseline ($\mathbf{a}_{\text{faulty}} \neq \mathbf{a}_{\text{gold}}$).
+* **Detected Unrecoverable Errors (`DUE`)**: Assigned if any injected step reports `Injection_Status` $\in \{\text{DUE}, \text{ ERROR}\}$ **or** if the episode terminates with `Path_Final_Terminator` ∈ {`TIMEOUT`, ` DUE`, ` NORESPONSE`, ` CONNECTION_ERROR`}.
+* **Masked Faults (`Masked`)**: Not a DUE, and the entire sequence of `Predicted_Action` values matches the golden baseline step-for-step (**a**<sub>faulty</sub> = **a**<sub>gold</sub>).
+* **Silent Data Corruptions (`SDC`)**: Not a DUE, and at least one step's `Predicted_Action` diverges from the golden baseline (**a**<sub>faulty</sub> ≠ **a**<sub>gold</sub>).
 
 $$\text{Masked Rate} = \frac{N_{\text{Masked}}}{N} \times 100\%, \qquad \text{SDC Rate} = \frac{N_{\text{SDC}}}{N} \times 100\%, \qquad \text{DUE Rate} = \frac{N_{\text{DUE}}}{N} \times 100\%$$
 
 ---
 
 ### 2. Mission Success Rate & Success Rate Degradation (`SRD`)
-Using the terminal boolean flag `Path_Goal_Reached` across the $N$ evaluated paths ($N_{\text{Goal, gold}}$ for the golden run and $N_{\text{Goal, faulty}}$ for the fault-injected run):
+Using the terminal boolean flag `Path_Goal_Reached` across the $`N`$ evaluated paths ($`N_{\text{Goal, gold}}`$ for the golden run and $`N_{\text{Goal, faulty}}`$ for the fault-injected run):
 
-* **Golden Success Rate ($\text{SR}_{\text{gold}}$)** and **Faulty Success Rate ($\text{SR}_{\text{faulty}}$)**:
-  $$\text{SR}_{\text{gold}} = \frac{N_{\text{Goal, gold}}}{N} \times 100\%, \qquad \text{SR}_{\text{faulty}} = \frac{N_{\text{Goal, faulty}}}{N} \times 100\%$$
+- **Golden Success Rate ($`\text{SR}_{\text{gold}}`$)** and **Faulty Success Rate ($`\text{SR}_{\text{faulty}}`$)**:
 
-* **Success Rate Degradation ($\text{SRD}$)**:
-  Relative drop in mission success rate induced by the injected faults (defined as $0\%$ if $N_{\text{Goal, gold}} = 0$):
-  $$\text{SRD} = \frac{N_{\text{Goal, gold}} - N_{\text{Goal, faulty}}}{N_{\text{Goal, gold}}} \times 100\%$$
+  ```math
+  \text{SR}_{\text{gold}} = \frac{N_{\text{Goal, gold}}}{N} \times 100\%, \qquad \text{SR}_{\text{faulty}} = \frac{N_{\text{Goal, faulty}}}{N} \times 100\%
+  ```
+
+- **Success Rate Degradation ($`\text{SRD}`$)**:
+  Relative drop in mission success rate induced by the injected faults (defined as $`0\%`$ if $`N_{\text{Goal, gold}} = 0`$):
+
+  ```math
+  \text{SRD} = \frac{N_{\text{Goal, gold}} - N_{\text{Goal, faulty}}}{N_{\text{Goal, gold}}} \times 100\%
+  ```
 
 ---
 
 ### 3. Trajectory Deviation & Execution Overhead Metrics
 For each episode `Path_ID` (sorted by `Step_ID`), `MyMetrics.ipynb` computes four spatial and temporal degradation metrics:
 
-1. **Step Count Difference ($\Delta\text{Steps}$)**:
-   Difference between the number of executed steps in the faulty episode ($T_{\text{faulty}}$) and the golden episode ($T_{\text{gold}}$), averaged across all episodes as `Mean_Delta_Steps`:
-   $$\Delta\text{Steps} = T_{\text{faulty}} - T_{\text{gold}}$$
+1. **Step Count Difference ($`\Delta\text{Steps}`$)**:
+   Difference between the number of executed steps in the faulty episode ($`T_{\text{faulty}}`$) and the golden episode ($`T_{\text{gold}}`$), averaged across all episodes as `Mean_Delta_Steps`:
 
-2. **Travel Distance Increase / Deviation ($\text{TDI}$)**:
-   For each trajectory, the planar Manhattan path length $L$ is computed from consecutive `(Point_X, Point_Y)` waypoints:
-   $$L = \sum_{t=1}^{T-1} \left( |x_{t+1} - x_t| + |y_{t+1} - y_t| \right)$$
-   The relative path length deviation $\text{TDI}$ is then defined as:
-   $$\text{TDI} = \frac{|L_{\text{faulty}} - L_{\text{gold}}|}{L_{\text{gold}}} \times 100\%$$
-   *(with boundary handling: $\text{TDI} = 0\%$ when $L_{\text{gold}} = L_{\text{faulty}} = 0$, and $\text{TDI} = 100\%$ when $L_{\text{gold}} = 0$ and $L_{\text{faulty}} \neq 0$).*
+   ```math
+   \Delta\text{Steps} = T_{\text{faulty}} - T_{\text{gold}}
+   ```
 
-3. **Mean Path Deviation ($\text{MPD}$) & Maximum Euclidean Distance ($\text{Max\_Euclidean}$)**:
-   The 3D trajectories $\mathbf{p}_{\text{gold}}(t) = (x_g(t), y_g(t), z_g(t))$ and $\mathbf{p}_{\text{faulty}}(t) = (x_f(t), y_f(t), z_f(t))$ are aligned step-by-step up to $T_{\max} = \max(T_{\text{gold}}, T_{\text{faulty}})$, padding the shorter trajectory with its final recorded coordinate $\mathbf{p}_{\text{last}}$:
-   $$d(t) = \left\| \mathbf{p}_{\text{gold}}(t) - \mathbf{p}_{\text{faulty}}(t) \right\|_2, \qquad t = 1, \dots, T_{\max}$$
-   $$\text{MPD} = \frac{1}{T_{\max}} \sum_{t=1}^{T_{\max}} d(t) \quad [\text{m}], \qquad \text{Max\_Euclidean} = \max_{1 \le t \le T_{\max}} d(t) \quad [\text{m}]$$
+2. **Travel Distance Increase / Deviation ($`\text{TDI}`$)**:
+   For each trajectory, the planar Manhattan path length $`L`$ is computed from consecutive `(Point_X, Point_Y)` waypoints:
 
-In the **`Campaign_Summary`** sheet, $\text{TDI}$ and $\text{MPD}$ are reported both across **all evaluated episodes** (`Mean_TDI_All (%)`, `Mean_MPD_All (m)`) and restricted to **goal-reaching episodes only** (`Mean_TDI_Goal_Only (%)`, `Mean_MPD_Goal_Only (m)`).
+   ```math
+   L = \sum_{t=1}^{T-1} \left( |x_{t+1} - x_t| + |y_{t+1} - y_t| \right)
+   ```
+
+   The relative path length deviation $`\text{TDI}`$ is then defined as:
+
+   ```math
+   \text{TDI} = \frac{|L_{\text{faulty}} - L_{\text{gold}}|}{L_{\text{gold}}} \times 100\%
+   ```
+
+   *(with boundary handling: $`\text{TDI} = 0\%`$ when $`L_{\text{gold}} = L_{\text{faulty}} = 0`$, and $`\text{TDI} = 100\%`$ when $`L_{\text{gold}} = 0`$ and $`L_{\text{faulty}} \neq 0`$).*
+
+3. **Mean Path Deviation ($`\text{MPD}`$) & Maximum Euclidean Distance ($`\text{Max\_Euclidean}`$)**:
+   The 3D trajectories $`\mathbf{p}_{\text{gold}}(t) = (x_g(t), y_g(t), z_g(t))`$ and $`\mathbf{p}_{\text{faulty}}(t) = (x_f(t), y_f(t), z_f(t))`$ are aligned step-by-step up to $`T_{\max} = \max(T_{\text{gold}}, T_{\text{faulty}})`$, padding the shorter trajectory with its final recorded coordinate $`\mathbf{p}_{\text{last}}`$:
+
+   ```math
+   d(t) = \left\| \mathbf{p}_{\text{gold}}(t) - \mathbf{p}_{\text{faulty}}(t) \right\|_2, \qquad t = 1, \dots, T_{\max}
+   ```
+
+   ```math
+   \text{MPD} = \frac{1}{T_{\max}} \sum_{t=1}^{T_{\max}} d(t) \quad [\text{m}], \qquad \text{Max\_Euclidean} = \max_{1 \le t \le T_{\max}} d(t) \quad [\text{m}]
+   ```
+
+In the **`Campaign_Summary`** sheet, $`\text{TDI}`$ and $`\text{MPD}`$ are reported both across **all evaluated episodes** (`Mean_TDI_All (%)`, `Mean_MPD_All (m)`) and restricted to **goal-reaching episodes only** (`Mean_TDI_Goal_Only (%)`, `Mean_MPD_Goal_Only (m)`).
