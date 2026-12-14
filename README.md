@@ -197,11 +197,11 @@ $$
    The 3D trajectories $`\mathbf{p}_{\text{gold}}(t) = (x_g(t), y_g(t), z_g(t))`$ and $`\mathbf{p}_{\text{faulty}}(t) = (x_f(t), y_f(t), z_f(t))`$ are aligned step-by-step up to $`T_{\max} = \max(T_{\text{gold}}, T_{\text{faulty}})`$, padding the shorter trajectory with its final recorded coordinate $`\mathbf{p}_{\text{last}}`$:
 
 $$
-d(t) = \left\| \mathbf{p}_{\text{gold}}(t) - \mathbf{p}_{\text{faulty}}(t) \right\|_2, \qquad t = 1, \dots, T_{\max}
+d(t) = \left\lVert \mathbf{p}_{\text{gold}}(t) - \mathbf{p}_{\text{faulty}}(t) \right\rVert_2, \qquad t = 1, \dots, T_{\max}
 $$
 
 $$
-\text{MPD} = \frac{1}{T_{\max}} \sum_{t=1}^{T_{\max}} d(t) \quad [\text{m}], \qquad \text{Max\_Euclidean} = \max_{1 \le t \le T_{\max}} d(t) \quad [\text{m}]
+\text{MPD} = \frac{1}{T_{\max}} \sum_{t=1}^{T_{\max}} d(t) \quad [\text{m}], \qquad \text{Max\textunderscore Euclidean} = \max_{1 \le t \le T_{\max}} d(t) \quad [\text{m}]
 $$
 
 In the **`Campaign_Summary`** sheet, $`\text{TDI}`$ and $`\text{MPD}`$ are reported both across **all evaluated episodes** (`Mean_TDI_All (%)`, `Mean_MPD_All (m)`) and restricted to **goal-reaching episodes only** (`Mean_TDI_Goal_Only (%)`, `Mean_MPD_Goal_Only (m)`).
