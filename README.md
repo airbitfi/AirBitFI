@@ -48,6 +48,14 @@ The repository is organized across **two target-specific branches** and **two ma
   * **Jetson Orin (`orin` branch)**: JetPack `5.1` (L4T `R35.2.1`, Ubuntu `20.04`), CUDA `11.4`, cuDNN `8.6.0`, TensorRT `8.5.2.2`, NVBit `1.7` (also compatible with `1.5.5+`), Python `3.8.10` (`tensorrt==8.5.2.2`, `pycuda==2024.1`, `numpy==1.24.4`).
   * **Jetson Nano (`nano` branch)**: JetPack `4.6` (L4T `R32.6.1`, Ubuntu `18.04`), CUDA `10.2`, cuDNN `8.2.1`, TensorRT `8.2.1.9`, NVBit `1.5.5`, Python `3.6.9` (`tensorrt==8.2.1.9`, `pycuda==2022.1`, `numpy==1.13.3`).
 
+### GPU Timeout Configuration (Jetson Orin)
+
+Dynamic binary instrumentation (NVBitFI) and fault-injection campaigns significantly increase CUDA kernel execution latency on the Jetson Orin GPU. To prevent the Tegra `nvgpu` driver from prematurely resetting the GPU channel and aborting the inference server, disable channel timeouts and extend the watchdog initialization limit before running experiments:
+
+```bash
+echo N | sudo tee /sys/kernel/debug/gpu.0/timeouts_enabled
+echo 180000 | sudo tee /sys/kernel/debug/gpu.0/ch_wdt_timeout_ms
+```
 ---
 
 ## Usage Guide: Running a Full FI Campaign
